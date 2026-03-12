@@ -1,0 +1,17 @@
+DirectoryIndex disabled
+RewriteEngine On
+
+# Serve existing files as-is (but NOT directories)
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# Don't rewrite API paths (handled by vhost ProxyPass)
+RewriteCond %{REQUEST_URI} ^/api/
+RewriteRule ^ - [L]
+
+# Don't rewrite files with extensions (css, js, images, etc.)
+RewriteCond %{REQUEST_URI} \.\w+$
+RewriteRule ^ - [L]
+
+# Proxy everything else to Express for SSR meta injection
+RewriteRule ^(.*)$ http://127.0.0.1:3104/_render/$1 [P,L]
